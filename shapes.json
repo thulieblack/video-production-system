@@ -1,0 +1,8 @@
+{
+  "vertical": {"size": [1080, 1920], "for": ["youtube_shorts", "tiktok", "instagram"], "max_seconds": 180,
+    "caption_size": 78, "caption_words": 4, "caption_bottom": 520, "hook_size": 72, "hook_top": 270, "side": 130},
+  "feed": {"size": [1080, 1350], "for": ["linkedin"], "max_seconds": 600,
+    "caption_size": 64, "caption_words": 5, "caption_bottom": 130, "hook_size": 62, "hook_top": 90, "side": 80},
+  "wide": {"size": [1920, 1080], "for": ["youtube"], "max_seconds": 43200,
+    "caption_size": 58, "caption_words": 7, "caption_bottom": 70, "hook_size": 66, "hook_top": 70, "side": 220}
+}

@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Content hub</title>
+<meta name="claude:search" content="A video content tracker and repurposing board. A grid shows each video against YouTube, YouTube Shorts, TikTok, Instagram and LinkedIn, so gaps are easy to spot. People add videos, move them from idea to ready, edit and copy post text, set dates and mark posts as posted. White page with a red title band and platform columns; also a content calendar or editorial planner.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#111,#f2f3f5);--soft:light-dark(#5b5b5b,#a9afb9);--line:light-dark(#d9d9d9,#2c323c);--panel:light-dark(#f4f4f4,#181d25);--red:light-dark(#d81f1a,#ff5a52);--band:light-dark(#d81f1a,#8f1410);--blue:light-dark(#0a4fe0,#7da7ff);--amber:#ffb400;--green:light-dark(#007a43,#3ccf8a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+header,main{padding-inline:max(16px,calc((100vw - 1240px)/2))}
+header{background:var(--band);color:#fff;padding-block:22px 0}
+h1{font-size:34px;line-height:1.05;font-weight:800;margin:0}
+#sum{margin:6px 0 16px}
+nav{display:flex;gap:4px;overflow-x:auto}
+nav button{flex:none;background:none;border:0;color:#fff;border-radius:8px 8px 0 0;font-weight:600;padding:0 16px}
+nav button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+main{padding-block:20px 64px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;cursor:pointer;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:0 14px}
+button.go{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+nav :focus-visible{outline-color:#fff;outline-offset:-4px}
+input,select,textarea{width:100%;min-height:44px;border:1px solid light-dark(#8a8a8a,#5b6472);border-radius:8px;background:var(--bg);padding:9px 11px}
+textarea{min-height:120px;resize:vertical}
+.bar{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px}.bar input{flex:1 1 220px}.bar select{flex:0 1 190px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:680px}
+th{text-align:start;font-size:14px;padding:8px;border-bottom:3px solid var(--ink)}
+td{border-bottom:1px solid var(--line);padding:6px 8px;height:62px}
+.name{position:sticky;inset-inline-start:0;background:var(--bg);width:34%}
+.name button{border:0;background:none;padding:0;text-align:start;font-weight:600;width:100%;line-height:1.3}
+small{display:block;font-size:13px;color:var(--soft);font-weight:400}
+.cell{width:100%;font-size:14px;font-weight:600;padding:0 8px;background:none;border:1px dashed var(--line);color:var(--soft)}
+.draft{border:1px solid var(--soft);color:var(--ink)}.ready{background:var(--amber);border:1px solid var(--amber);color:#111}.posted{background:var(--green);border:1px solid var(--green);color:light-dark(#fff,#07150e)}
+.board{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px;align-items:start}
+.board section{background:var(--panel);border-radius:10px;padding:12px}
+h2{font-size:18px;font-weight:800;margin:0 0 10px}
+.card{background:var(--bg);border-radius:8px;padding:10px;margin-top:8px;border:1px solid var(--line)}
+.card>button:first-child{border:0;background:none;padding:0;text-align:start;font-weight:600;width:100%;line-height:1.3}
+.card select{margin-top:8px;font-size:16px}
+.post{display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:14px;align-items:start;padding:14px 0;border-bottom:1px solid var(--line)}
+.post p{margin:4px 0 0;color:var(--soft);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere}
+.post .do{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.tag{display:inline-block;border-radius:6px;padding:1px 8px;font-size:13px;font-weight:600}
+.late{color:var(--red);font-weight:600}
+.empty{background:var(--panel);border-radius:12px;padding:32px 24px;max-width:640px}.empty p{margin:0 0 14px}
+dialog{border:0;border-radius:14px;padding:22px;width:min(620px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:#0009}
+form{display:grid;gap:14px}label{display:grid;gap:4px;font-weight:600;font-size:15px}label input,label select,label textarea{font-weight:400;font-size:16px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}
+.end{display:flex;flex-wrap:wrap;gap:10px}.end .x{margin-inline-end:auto;color:var(--red)}
+#msg{position:fixed;inset:auto 0 18px;margin:auto;width:fit-content;max-width:calc(100vw - 32px);background:var(--ink);color:var(--bg);border-radius:10px;padding:8px 14px;display:flex;gap:12px;align-items:center;z-index:9}
+#msg[hidden]{display:none}#msg button{background:none;color:inherit;border-color:currentColor}
+@media(max-width:600px){.post{grid-template-columns:1fr}.post .do{justify-content:flex-start}.name{width:38vw}}
+</style></head><body>
+<header><h1>Content hub</h1><p id="sum">Loading your videos</p>
+<nav role="tablist" aria-label="Views"><button role="tab" id="t-grid" data-v="grid">Repurposing</button><button role="tab" id="t-board" data-v="board">Production</button><button role="tab" id="t-posts" data-v="posts">Posts</button></nav></header>
+<main>
+<div class="bar"><input id="q" type="search" placeholder="Search videos and posts" aria-label="Search videos and posts"><select id="fk" aria-label="Filter"></select><button class="go" id="add">Add a video</button></div>
+<div id="view" aria-live="off"></div></main>
+<dialog id="dlg" aria-label="Edit"></dialog>
+<div id="msg" role="status" hidden></div>
+<script type="module">
+const $=i=>document.getElementById(i);
+const PLAT=[["youtube","YouTube"],["youtube_shorts","Shorts"],["tiktok","TikTok"],["instagram","Instagram"],["linkedin","LinkedIn"]];
+const STAGE=[["idea","Idea"],["script","Script"],["film","Film"],["edit","Edit"],["ready","Ready to post"],["done","Done"]];
+const KIND=[["talk","Talking to camera"],["screen","Screen tutorial"],["broll","B-roll"],["written","Written piece"]];
+const STAT=[["draft","Draft"],["ready","Ready"],["posted","Posted"]];
+const label=(l,k)=>l.find(x=>x[0]===k)?.[1]??String(k??"");
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const opts=(l,v)=>l.map(([k,t])=>`<option value="${k}"${k===v?" selected":""}>${t}</option>`).join("");
+const today=()=>{const d=new Date();return[d.getFullYear(),d.getMonth()+1,d.getDate()].map(n=>String(n).padStart(2,"0")).join("-")};
+const day=s=>/^\d{4}-\d\d-\d\d$/.test(s||"")?new Date(s+"T12:00").toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short"}):"No date";
+const keep=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch{return null}};
+let db=null,videos=[],posts=[],got={videos:false,posts:false},view=keep("hub-view")||"grid",filter="",draft=null,fail="",timer;
+if(!["grid","board","posts"].includes(view))view="grid";
+
+function say(t,undo){const m=$("msg");m.textContent=t;if(undo){const b=document.createElement("button");b.textContent="Undo";b.onclick=()=>{m.hidden=true;undo()};m.append(b)}m.hidden=false;clearTimeout(say.t);say.t=setTimeout(()=>m.hidden=true,undo?9000:3500)}
+async function write(f,done){if(!db){say("Not connected, so nothing was saved");return false}try{await f();if(done)say(done);return true}catch(e){console.error(e);say("That did not save. Try again.");return false}}
+const strip=({id,...d})=>d;
+const col=n=>n==="v"?"videos":"posts";
+const patch=(c,id,d)=>write(()=>db.doc(`${col(c)}/${id}`).update(d));
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+
+function shown(){const q=$("q").value.trim().toLowerCase(),hit=(...a)=>!q||a.join(" ").toLowerCase().includes(q);
+ return{V:videos.filter(v=>hit(v.title,v.notes)&&(view==="posts"||!filter||v.kind===filter)),P:posts.filter(p=>hit(p.title,p.text,videos.find(v=>v.id===p.video)?.title)&&(!filter||p.platform===filter))}}
+function filters(){$("fk").innerHTML=view==="posts"?`<option value="">All platforms</option>`+opts(PLAT,filter):`<option value="">All kinds</option>`+opts(KIND,filter)}
+
+function draw(){
+ document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-selected",b.dataset.v===view));
+ const el=$("view");
+ if(fail){$("sum").textContent="Not connected";el.innerHTML=`<div class="empty"><h2>Your hub could not load</h2><p>${esc(fail)}</p></div>`;return}
+ if(!got.videos||!got.posts){el.innerHTML="";return}
+ const gaps=videos.reduce((n,v)=>n+PLAT.filter(([k])=>!posts.some(p=>p.video===v.id&&p.platform===k)).length,0),rd=posts.filter(p=>p.status==="ready").length;
+ $("sum").textContent=videos.length?`${rd} ${rd===1?"post":"posts"} ready to publish, ${gaps} platform ${gaps===1?"gap":"gaps"} to fill`:"Nothing here yet";
+ if(!videos.length&&!posts.length){el.innerHTML=`<div class="empty"><h2>Start with your best existing video</h2><p>Add it here to see which platforms it has not reached. Videos made with Claude appear here with their post text ready to copy.</p><button class="go" data-new>Add a video</button></div>`;return}
+ const{V,P}=shown();
+ if(view==="posts"?!P.length:!V.length){el.innerHTML=`<p>${view==="posts"&&!posts.length?"No posts yet. Choose Add beside a video in Repurposing.":"Nothing matches your search or filter."}</p>`;return}
+ el.innerHTML=view==="grid"?grid(V):view==="board"?board(V):list(P)}
+
+const grid=V=>`<div class="scroll"><table><thead><tr><th class="name">Video</th>${PLAT.map(p=>`<th>${p[1]}</th>`).join("")}</tr></thead><tbody>${V.map(v=>`<tr><td class="name"><button data-video="${esc(v.id)}">${esc(v.title)}<small>${esc(label(KIND,v.kind))}</small></button></td>${PLAT.map(([k,n])=>{
+ const ps=posts.filter(p=>p.video===v.id&&p.platform===k),by=s=>ps.filter(p=>p.status===s).length;
+ if(!ps.length)return`<td><button class="cell" data-add="${esc(v.id)}" data-p="${k}" aria-label="Add ${n} post for ${esc(v.title)}">Add</button></td>`;
+ const s=by("ready")?"ready":by("draft")?"draft":"posted";
+ return`<td><button class="cell ${s}" data-open="${esc(v.id)}" data-p="${k}" aria-label="${n}: ${by(s)} ${s}, ${ps.length} in total">${by(s)>1||ps.length>1?`${by(s)} of ${ps.length} `:""}${label(STAT,s)}</button></td>`}).join("")}</tr>`).join("")}</tbody></table></div>`;
+
+const board=V=>`<div class="board">${STAGE.map(([k,n])=>{const c=V.filter(v=>(v.stage||"idea")===k);return`<section><h2>${n} ${c.length||""}</h2>${c.map(v=>`<div class="card"><button data-video="${esc(v.id)}">${esc(v.title)}<small>${esc(label(KIND,v.kind))}</small></button><select data-stage="${esc(v.id)}" aria-label="Stage of ${esc(v.title)}">${opts(STAGE,k)}</select></div>`).join("")||"<small>None</small>"}</section>`}).join("")}</div>`;
+
+const list=P=>{const T=today(),rank={ready:0,draft:1,posted:2};
+ return[...P].sort((a,b)=>(rank[a.status]??1)-(rank[b.status]??1)||(a.status==="posted"?(b.date||"").localeCompare(a.date||""):(a.date||"9").localeCompare(b.date||"9"))).map(p=>{
+ const late=p.status!=="posted"&&p.date&&p.date<T;
+ return`<div class="post"><div><b>${esc(label(PLAT,p.platform))}</b><small class="${late?"late":""}">${esc(day(p.date))}${late?", overdue":""}</small></div><div><b>${esc(p.title)}</b> <span class="tag ${esc(p.status)}">${esc(label(STAT,p.status))}</span><p>${esc(p.text)}</p>${/^https:\/\//.test(p.url||"")?`<a href="${esc(p.url)}" target="_blank" rel="noopener">See the post</a>`:p.file?`<small>${esc(p.file)}</small>`:""}</div><div class="do"><button data-copy="${esc(p.id)}">Copy text</button><button data-post="${esc(p.id)}">Edit</button>${p.status==="posted"?"":`<button class="go" data-done="${esc(p.id)}">Mark posted</button>`}</div></div>`}).join("")};
+
+function form(t,id,d){draft={t,id,d};const v=t==="v";
+ $("dlg").innerHTML=`<form id="f"><h2>${id?"Edit":"Add"} ${v?"video":"post"}</h2>
+ <label>Title<input id="f-title" name="title" required maxlength="200" value="${esc(d.title)}"></label>
+ ${v?`<div class="two"><label>Kind<select id="f-kind" name="kind">${opts(KIND,d.kind)}</select></label><label>Stage<select id="f-stage" name="stage">${opts(STAGE,d.stage||"idea")}</select></label></div><label>Notes, script or original text<textarea id="f-notes" name="notes">${esc(d.notes)}</textarea></label>`
+ :`<div class="two"><label>Platform<select id="f-platform" name="platform">${opts(PLAT,d.platform)}</select></label><label>Status<select id="f-status" name="status">${opts(STAT,d.status)}</select></label><label>Date<input id="f-date" name="date" type="date" value="${esc(d.date)}"></label></div><label>Post text<textarea id="f-text" name="text">${esc(d.text)}</textarea></label><label>Link to the live post<input id="f-url" name="url" type="url" placeholder="https://" value="${esc(d.url)}"></label>`}
+ <div class="end">${id?`<button type="button" class="x" data-del>Delete</button>`:""}<button type="button" data-close>Cancel</button><button class="go">Save</button></div></form>`;
+ if(!$("dlg").open)$("dlg").showModal()}
+const read=()=>Object.fromEntries(new FormData($("f")));
+const newVideo=()=>form("v",null,{title:"",kind:"talk",stage:"idea",notes:""});
+
+document.addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+ if(d.v){view=d.v;filter="";keep("hub-view",view);filters();draw()}
+ else if(b.id==="add"||"new"in d)newVideo();
+ else if(d.video){const v=videos.find(x=>x.id===d.video);v&&form("v",v.id,strip(v))}
+ else if(d.add){const v=videos.find(x=>x.id===d.add);v&&form("p",null,{video:v.id,platform:d.p,title:v.title,text:"",status:"draft",date:"",url:"",file:""})}
+ else if(d.open){const ps=posts.filter(p=>p.video===d.open&&p.platform===d.p);if(ps.length===1)form("p",ps[0].id,strip(ps[0]));else{view="posts";filter=d.p;$("q").value=videos.find(v=>v.id===d.open)?.title||"";filters();draw()}}
+ else if(d.post){const p=posts.find(x=>x.id===d.post);p&&form("p",p.id,strip(p))}
+ else if(d.copy){const p=posts.find(x=>x.id===d.copy);if(!p)return;try{await navigator.clipboard.writeText(p.platform.startsWith("youtube")?`${p.title}\n\n${p.text||""}`:p.text||"");say("Copied")}catch{say("Copy was blocked. Open Edit and select the text.")}}
+ else if(d.done){const p=posts.find(x=>x.id===d.done);if(!p)return;const was={status:p.status,date:p.date||""};if(await patch("p",p.id,{status:"posted",date:today()}))say("Marked as posted",()=>patch("p",p.id,was))}
+ else if("close"in d){draft=null;$("dlg").close()}
+ else if("del"in d){const{t,id}=draft,gone=[[`${col(t)}/${id}`,strip((t==="v"?videos:posts).find(x=>x.id===id)||draft.d)]];
+  if(t==="v")for(const p of posts.filter(p=>p.video===id))gone.push([`posts/${p.id}`,strip(p)]);
+  if(await write(async()=>{for(const[p]of gone)await db.doc(p).delete()})){draft=null;$("dlg").close();say(gone.length>1?`Deleted with ${gone.length-1} of its posts`:"Deleted",()=>write(async()=>{for(const[p,x]of gone)await db.doc(p).set(x)},"Restored"))}}
+});
+document.addEventListener("submit",async e=>{e.preventDefault();const btn=e.target.querySelector(".go"),{t,id}=draft;btn.disabled=true;
+ const x=read(),ok=await write(()=>id?db.doc(`${col(t)}/${id}`).update(x):db.doc(`${col(t)}/${newId()}`).set({...draft.d,...x}),"Saved");
+ btn.disabled=false;if(ok){draft=null;$("dlg").close()}});
+document.addEventListener("change",e=>{const s=e.target.dataset?.stage;if(s)patch("v",s,{stage:e.target.value});if(e.target.id==="fk"){filter=e.target.value;draw()}});
+$("q").addEventListener("input",draw);
+$("dlg").addEventListener("cancel",()=>draft=null);
+
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({view,filter,q:$("q").value,draft:draft&&{...draft,d:{...draft.d,...read()}}}));
+function start(s={}){s=s||{};if(s.view)view=s.view;filter=s.filter||"";$("q").value=s.q||"";filters();draw();if(s.draft)form(s.draft.t,s.draft.id,s.draft.d)}
+hot?.ready?hot.ready(start):start(hot?.data);
+
+(async()=>{
+ timer=setTimeout(()=>{if(!got.videos||!got.posts){fail="It is taking longer than usual. Check that you are signed in, then open the page again.";draw()}},15000);
+ db=await window.claude?.use?.("db")??null;
+ if(!db){clearTimeout(timer);fail="Open this page signed in to Claude to see your saved videos.";draw();return}
+ for(const n of["videos","posts"])db.collection(n).limit(1000).onSnapshot(s=>{
+  const rows=s.docs.map(x=>({...x.data(),id:x.id}));
+  if(n==="videos")videos=rows.sort((a,b)=>String(a.title).localeCompare(String(b.title)));else posts=rows;
+  got[n]=true;if(got.videos&&got.posts){clearTimeout(timer);fail=""}
+  if(document.activeElement?.dataset?.stage)document.activeElement.blur();draw()
+ },e=>{console.error(e);clearTimeout(timer);fail="The saved videos could not be read. Open the page again to retry.";draw()});
+})();
+</script></body></html>

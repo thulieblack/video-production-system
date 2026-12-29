@@ -1,0 +1,9 @@
+models/
+inbox/
+projects/
+__pycache__/
+*.zip
+.env
+.env.*
+*.pem
+*.key

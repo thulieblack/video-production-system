@@ -1,0 +1,10 @@
+{
+  "name": "",
+  "handle": "",
+  "background": "#14213D",
+  "text": "#FFFFFF",
+  "highlight": "#FFD23F",
+  "font": "Inter ExtraBold",
+  "font_file": "assets/fonts/Inter-ExtraBold.otf",
+  "voice": "en_US-ljspeech-medium"
+}
